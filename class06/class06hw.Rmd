@@ -1,0 +1,104 @@
+---
+title: "class 06 hw"
+author: "Calista Samatra-Montalvo"
+date: "2026-10-24"
+output: pdf_document
+---
+
+```{r}
+# (A. Can you improve this analysis code?
+# Re-initialize the data frame
+# Recreate the data frame
+rescale <- function(x, na.rm = TRUE) {
+  rng <- range(x, na.rm = na.rm)
+  (x - rng[1]) / (rng[2] - rng[1])
+}
+df <- data.frame(a = 1:10, b = seq(200, 400, length = 10), c = 11:20, d = NA)
+
+# Apply the custom rescale function to each column
+df$a <- rescale(df$a)
+df$b <- rescale(df$b)
+df$c <- rescale(df$c)
+df$d <- rescale(df$d)
+
+# View the normalized data frame
+print(df)
+
+```
+
+```{r}
+library(bio3d)
+s1 <- read.pdb("4AKE") # kinase with drug
+s2 <- read.pdb("1AKE") # kinase no drug
+s3 <- read.pdb("1E4Y") # kinase with drug
+s1.chainA <- trim.pdb(s1, chain="A", elety="CA")
+s2.chainA <- trim.pdb(s2, chain="A", elety="CA")
+s3.chainA <- trim.pdb(s1, chain="A", elety="CA") # BUG HERE
+s1.b <- s1.chainA$atom$b
+s2.b <- s2.chainA$atom$b
+s3.b <- s3.chainA$atom$b # BUG HERE (will throw error because s3.chainA used s1 instead of s3)
+plotb3(s1.b, sse=s1.chainA, typ="l", ylab="Bfactor")
+plotb3(s2.b, sse=s2.chainA, typ="l", ylab="Bfactor")
+plotb3(s3.b, sse=s3.chainA, typ="l", ylab="Bfactor")
+```
+>Q1. What type of object is returned from the read.pdb() function?
+
+The read.pdb() function returns a list object of class "pdb" which contains components of a protein structure file, such as atom coordinates, coordinate matrices, sequence information and secondary structure definitions. 
+
+>Q2. What does the trim.pdb() function do?
+
+The trim.pdb() function filters a large PDB object down to specific subsets of interest like a particular chain or atom types.
+
+>Q3. What input parameter would turn off the marginal black and grey rectangles in the plots and what do they represent in this case?
+
+The input parameter would turn off the marginal black and grey rectangles is in the plotb3() function by setting sse=NULL or top=FALSE
+
+
+>Q4. What would be a better plot to compare across the different proteins?
+
+A line plot would be better for a direct visual comparison, allowing us to easily spot differences and similarities in flexibility across corresponding residues without having to switch between different plots. 
+
+>Q5. Which proteins are more similar to each other in their B-factor trends. How could you quantify this? HINT: try the rbind(), dist() and hclust() functions together with a resulting dendrogram plot. Look up the documentation to see what each of these functions does.
+
+The proteins that are more similar in their B-factor trends are s2(1AKE) and s3(1E4Y). 
+
+```{r}
+hc <- hclust(dist(rbind(s1.b, s2.b, s3.b)))
+plot(hc)
+```
+> Q6. How would you generalize the original code above to work with any set of input protein structures? Write your own function starting from the code above that analyzes protein drug interactions by reading in any protein PDB data and outputs a plot for the specified protein.
+
+```{r}
+library(bio3d)
+
+analyze_protein_interactions <- function(pdb_ids) {
+  # Initialize a list to store B-factor vectors for each structure
+  b_list <- list()
+  
+  for (i in seq_along(pdb_ids)) {
+    # 1. Read the PDB structure (supports online fetching or local files)
+    pdb <- read.pdb(pdb_ids[i])
+    
+    # 2. Trim to Chain A and C-alpha atoms
+    pdb_chain <- trim.pdb(pdb, chain = "A", elety = "CA")
+    
+    # 3. Extract B-factor data
+    b_list[[i]] <- pdb_chain$atom$b
+  }
+  
+ # Combine all individual vectors into a single matrix row-by-row
+  b_matrix <- do.call(rbind, b_list)
+  rownames(b_matrix) <- pdb_ids
+  
+  # Compute distance matrix and perform hierarchical clustering
+  hc <- hclust(dist(b_matrix))
+  
+# Generate the dendrogram plot
+  plot(hc, 
+       main = "Protein-Drug Interaction Clustering (B-Factor Analysis)", 
+       xlab = "Input PDB Structures", 
+       ylab = "Euclidean Distance", 
+       sub = "")
+       
+}
+```
