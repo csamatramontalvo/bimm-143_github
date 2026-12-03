@@ -137,7 +137,7 @@ paste(">length",len)
 x <- generate_dna(10,fasta=T)
 ```
 
-    >length10 TGTATATGTT
+    >length10 TTGACCAGAC
 
 ``` r
 generate_protein <-function(len,fasta=FALSE) { 
@@ -165,70 +165,70 @@ x<- generate_protein(6,fasta=T)
 ```
 
     >length6
-    RMLEAH
+    EQCITI
 
 ``` r
 x <-generate_protein(7,fasta=T)
 ```
 
     >length7
-    RKTLEWN
+    HHMSRQK
 
 ``` r
 x<- generate_protein(8,fasta=T)
 ```
 
     >length8
-    FEILKWNE
+    RHPGCWYF
 
 ``` r
 x<- generate_protein(9,fasta=T)
 ```
 
     >length9
-    MVEIQLFYY
+    KTILGWEID
 
 ``` r
 x<- generate_protein(10,fasta=T)
 ```
 
     >length10
-    LKKETHWVHF
+    LNHAKTIDQE
 
 ``` r
 x<- generate_protein(11,fasta=T)
 ```
 
     >length11
-    NFAYPCCAEGA
+    PSSYGNNQYWA
 
 ``` r
 x<- generate_protein(12,fasta=T)
 ```
 
     >length12
-    YADYQTAVGNFH
+    RMMRFSNCRSIS
 
 ``` r
 x<- generate_protein(13,fasta=T)
 ```
 
     >length13
-    QSSMCLGSGYLKN
+    EMELMLHEPTIRI
 
 ``` r
 x<- generate_protein(14,fasta=T)
 ```
 
     >length14
-    DCGKSNDIQFMITT
+    ETGVQCNFNMVEKN
 
 ``` r
 x<- generate_protein(15,fasta=T)
 ```
 
     >length15
-    PNMYGLASEADYGQK
+    FDSDVVVETQDMCHK
 
 We can do this with a ‘for()’ loop:
 
